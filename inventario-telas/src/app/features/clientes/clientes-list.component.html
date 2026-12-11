@@ -1,20 +1,71 @@
 <div class="header-row">
   <h2>Clientes</h2>
-  <button mat-flat-button color="primary" (click)="abrirNuevo()">
+  <button mat-flat-button color="primary" (click)="abrirNuevo()" class="solo-escritorio">
     <mat-icon>add</mat-icon>
     Nuevo cliente
   </button>
 </div>
 
-<mat-form-field appearance="outline" class="filtro">
-  <mat-label>Buscar por nombre</mat-label>
-  <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
-</mat-form-field>
+@if (pantalla.esMovil()) {
+  <div class="herramientas-movil">
+    <mat-form-field appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Buscar cliente" spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
+    </mat-form-field>
+    <app-orden-menu [opciones]="opcionesOrden" [(orden)]="orden" />
+  </div>
+} @else {
+  <mat-form-field appearance="outline" class="filtro">
+    <mat-label>Buscar por nombre</mat-label>
+    <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
+  </mat-form-field>
+}
 
 @if (cargando()) {
   <p>Cargando...</p>
 } @else if (clientesFiltrados().length === 0) {
   <p>No hay clientes registrados.</p>
+} @else if (pantalla.esMovil()) {
+  <div class="lista-movil">
+    @for (c of clientesFiltrados(); track c.id) {
+      <div class="item-movil" (click)="editar(c)">
+        <div class="item-cuerpo">
+          <span class="item-titulo">{{ c.nombre }}</span>
+          @if (c.ciudad || c.telefono) {
+            <span class="item-sub">
+              {{ c.ciudad }}@if (c.ciudad && c.telefono) { · }{{ c.telefono }}
+            </span>
+          }
+        </div>
+        @if (c.telefono) {
+          <a
+            mat-icon-button
+            [href]="'tel:' + soloDigitos(c.telefono)"
+            (click)="$event.stopPropagation()"
+            aria-label="Llamar"
+          >
+            <mat-icon>call</mat-icon>
+          </a>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="menuCliente" (click)="$event.stopPropagation()" aria-label="Más opciones">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #menuCliente="matMenu">
+          <button mat-menu-item (click)="editar(c)">
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+          <button mat-menu-item (click)="eliminar(c)">
+            <mat-icon>delete</mat-icon>
+            <span>Borrar</span>
+          </button>
+        </mat-menu>
+      </div>
+    }
+  </div>
+  <button mat-fab class="fab-movil" (click)="abrirNuevo()" aria-label="Nuevo cliente">
+    <mat-icon>add</mat-icon>
+  </button>
 } @else {
   <div class="tabla-scroll">
     <table mat-table [dataSource]="clientesFiltrados()" matSort [matSortActive]="orden()?.active ?? ''" [matSortDirection]="orden()?.direction ?? ''" (matSortChange)="orden.set($event)">

@@ -40,3 +40,67 @@ mat-chip.cancelada {
   text-decoration: line-through;
   opacity: 0.7;
 }
+
+// ---- Celular ----
+.boton-activo {
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+}
+
+.panel-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  padding: 12px;
+  margin-bottom: 12px;
+
+  .estado-toggle {
+    width: 100%;
+
+    mat-button-toggle {
+      flex: 1;
+    }
+  }
+
+  .fechas {
+    display: flex;
+    gap: 8px;
+
+    mat-form-field {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  button {
+    align-self: flex-start;
+  }
+}
+
+.item-movil.cancelada {
+  .item-titulo,
+  .item-monto {
+    color: #9aa0b0;
+    text-decoration: line-through;
+  }
+}
+
+.etiqueta-cancelada {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #eef1f5;
+  color: #5b6272;
+}
+
+.total-movil {
+  // La lista deja espacio para el botón flotante; el total va pegado a ella.
+  margin: -64px 0 80px;
+  font-size: 0.82rem;
+  color: #5b6272;
+  text-align: center;
+}

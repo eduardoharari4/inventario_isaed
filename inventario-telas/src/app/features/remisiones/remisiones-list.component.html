@@ -1,12 +1,59 @@
 <div class="header-row">
   <h2>Remisiones</h2>
-  <button mat-flat-button color="primary" routerLink="/remisiones/nueva">
+  <button mat-flat-button color="primary" routerLink="/remisiones/nueva" class="solo-escritorio">
     <mat-icon>add</mat-icon>
     Nueva remisión
   </button>
 </div>
 
-<div class="filtros">
+@if (pantalla.esMovil()) {
+  <div class="herramientas-movil">
+    <mat-form-field appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Folio o cliente" spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
+    </mat-form-field>
+    <button
+      mat-icon-button
+      [class.boton-activo]="mostrarFiltros() || hayFiltros()"
+      (click)="mostrarFiltros.set(!mostrarFiltros())"
+      aria-label="Filtros"
+    >
+      <mat-icon>tune</mat-icon>
+    </button>
+    <app-orden-menu [opciones]="opcionesOrden" [(orden)]="orden" />
+  </div>
+
+  @if (mostrarFiltros()) {
+    <div class="panel-filtros">
+      <mat-button-toggle-group
+        class="estado-toggle"
+        [value]="filtroEstado()"
+        (change)="filtroEstado.set($event.value)"
+        aria-label="Estado"
+      >
+        <mat-button-toggle value="todas">Todas</mat-button-toggle>
+        <mat-button-toggle value="activa">Activas</mat-button-toggle>
+        <mat-button-toggle value="cancelada">Canceladas</mat-button-toggle>
+      </mat-button-toggle-group>
+      <div class="fechas">
+        <mat-form-field appearance="outline">
+          <mat-label>Desde</mat-label>
+          <input matInput type="date" [(ngModel)]="desde" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Hasta</mat-label>
+          <input matInput type="date" [(ngModel)]="hasta" />
+        </mat-form-field>
+      </div>
+      <button mat-button (click)="limpiarFiltros()" [disabled]="!hayFiltros()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Limpiar filtros
+      </button>
+    </div>
+  }
+}
+
+<div class="filtros solo-escritorio">
   <mat-form-field appearance="outline" class="filtro-texto">
     <mat-label>Buscar por folio o cliente</mat-label>
     <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
@@ -43,6 +90,34 @@
   <p>Todavía no hay remisiones.</p>
 } @else if (remisionesFiltradas().length === 0) {
   <p>Ninguna remisión coincide con el filtro.</p>
+} @else if (pantalla.esMovil()) {
+  <div class="lista-movil">
+    @for (r of remisionesFiltradas(); track r.id) {
+      <a class="item-movil" [routerLink]="['/remisiones', r.id]" [class.cancelada]="r.estado === 'cancelada'">
+        <div class="item-cuerpo">
+          <div class="item-fila">
+            <span class="item-titulo">{{ r.cliente.nombre }}</span>
+            <span class="item-monto">{{ r.total | currency: 'MXN' }}</span>
+          </div>
+          <div class="item-fila">
+            <span class="item-sub">#{{ r.folio }} · {{ r.fecha | date: 'dd/MM/yyyy' }}</span>
+            @if (r.estado === 'cancelada') {
+              <span class="etiqueta-cancelada">Cancelada</span>
+            }
+          </div>
+        </div>
+        <mat-icon class="item-flecha">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
+  @if (auth.esDueno()) {
+    <p class="total-movil">
+      {{ remisionesFiltradas().length }} remisiones · Total {{ totalMostrado() | currency: 'MXN' }}
+    </p>
+  }
+  <button mat-fab class="fab-movil" routerLink="/remisiones/nueva" aria-label="Nueva remisión">
+    <mat-icon>add</mat-icon>
+  </button>
 } @else {
   <div class="tabla-scroll">
     <table mat-table [dataSource]="remisionesFiltradas()" matSort [matSortActive]="orden()?.active ?? ''" [matSortDirection]="orden()?.direction ?? ''" (matSortChange)="orden.set($event)">

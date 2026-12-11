@@ -23,7 +23,7 @@
 
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Teléfono</mat-label>
-        <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="e.telefono" name="telefono" />
+        <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" type="tel" inputmode="tel" [(ngModel)]="e.telefono" name="telefono" />
       </mat-form-field>
 
       <button mat-flat-button color="primary" (click)="guardar()" [disabled]="guardando()">

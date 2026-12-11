@@ -1,0 +1,95 @@
+<a mat-button routerLink="/saldos" class="volver"><mat-icon>arrow_back</mat-icon> Saldos</a>
+
+@if (cargando()) {
+  <p>Cargando...</p>
+} @else if (estado(); as ec) {
+  <div class="cabecera">
+    <h2>{{ ec.cliente.nombre }}</h2>
+    @if (ec.cliente.ciudad) {
+      <p class="ciudad">{{ ec.cliente.ciudad }}</p>
+    }
+    @if (telefonoLlamada()) {
+      <div class="contacto">
+        <a mat-stroked-button [href]="'tel:' + telefonoLlamada()">
+          <mat-icon>call</mat-icon>
+          Llamar
+        </a>
+      </div>
+    }
+  </div>
+
+  <div class="saldo-card" [class.al-corriente]="ec.saldo === 0" [class.a-favor]="ec.saldo < 0">
+    <span class="etiqueta">
+      {{ ec.saldo > 0 ? 'Saldo pendiente' : ec.saldo < 0 ? 'Saldo a favor' : 'Al corriente' }}
+    </span>
+    <span class="monto">{{ (ec.saldo < 0 ? -ec.saldo : ec.saldo) | currency: 'MXN' }}</span>
+    <div class="desglose">
+      <span>Cargos {{ ec.totalCargos | currency: 'MXN' }}</span>
+      <span>Pagos {{ ec.totalAbonos | currency: 'MXN' }}</span>
+    </div>
+  </div>
+
+  <div class="titulo-seccion">
+    <h3>Movimientos</h3>
+    <button mat-button [matMenuTriggerFor]="menuMas">
+      <mat-icon>add</mat-icon>
+      Agregar
+    </button>
+    <mat-menu #menuMas="matMenu">
+      <button mat-menu-item (click)="registrarPago()">
+        <mat-icon>payments</mat-icon>
+        <span>Registrar pago</span>
+      </button>
+      <button mat-menu-item (click)="registrarCargo()">
+        <mat-icon>post_add</mat-icon>
+        <span>Registrar deuda sin remisión</span>
+      </button>
+    </mat-menu>
+  </div>
+
+  @if (movimientos().length === 0) {
+    <p class="vacio">Este cliente no tiene movimientos.</p>
+  } @else {
+    <div class="lista-movil movimientos">
+      @for (m of movimientos(); track m.tipo + m.id) {
+        <div class="item-movil">
+          <mat-icon class="icono-tipo" [class.pago]="m.tipo === 'pago'">
+            {{ m.tipo === 'pago' ? 'south_west' : m.tipo === 'remision' ? 'receipt_long' : 'north_east' }}
+          </mat-icon>
+          <div class="item-cuerpo">
+            <div class="item-fila">
+              <span class="item-titulo">{{ m.concepto }}</span>
+              <span class="item-monto" [class.pago]="m.tipo === 'pago'">
+                {{ m.tipo === 'pago' ? '−' : '' }}{{ (m.cargo || m.abono) | currency: 'MXN' }}
+              </span>
+            </div>
+            <div class="item-fila">
+              <span class="item-sub">{{ fechaTexto(m.fecha) }}</span>
+              <span class="item-sub">Saldo {{ m.saldo | currency: 'MXN' }}</span>
+            </div>
+          </div>
+          @if (m.tipo === 'remision') {
+            <a mat-icon-button [routerLink]="['/remisiones', m.id]" aria-label="Ver remisión">
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          } @else {
+            <button mat-icon-button (click)="eliminar(m)" [attr.aria-label]="m.tipo === 'pago' ? 'Borrar pago' : 'Borrar cargo'">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div class="barra-acciones">
+    <button mat-stroked-button (click)="abrirEstadoCuenta()">
+      <mat-icon>{{ tieneWhatsApp() ? 'send' : 'description' }}</mat-icon>
+      Estado de cuenta
+    </button>
+    <button mat-flat-button color="primary" (click)="registrarPago()">
+      <mat-icon>payments</mat-icon>
+      Registrar pago
+    </button>
+  </div>
+}

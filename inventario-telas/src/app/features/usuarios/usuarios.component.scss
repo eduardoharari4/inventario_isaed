@@ -44,3 +44,30 @@
   width: 140px;
   margin-bottom: -1.25em;
 }
+
+// ---- Celular ----
+@media (max-width: 599.98px) {
+  .invitar-form {
+    flex-direction: column;
+    align-items: stretch;
+
+    mat-form-field,
+    button {
+      width: 100%;
+    }
+  }
+
+  .fila {
+    gap: 8px;
+
+    > div {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .rol-select {
+    width: 120px;
+    flex-shrink: 0;
+  }
+}

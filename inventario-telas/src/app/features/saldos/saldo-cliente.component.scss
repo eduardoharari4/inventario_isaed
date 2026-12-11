@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.volver {
+  margin-left: -8px;
+}
+
+.cabecera {
+  margin: 4px 0 12px;
+
+  h2 {
+    overflow-wrap: anywhere;
+  }
+
+  .ciudad {
+    margin: 0;
+    color: #5b6272;
+  }
+
+  .contacto {
+    margin-top: 8px;
+  }
+}
+
+.saldo-card {
+  background: #b3261e;
+  color: #fff;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+
+  &.al-corriente {
+    background: var(--brand-primary);
+  }
+
+  &.a-favor {
+    background: #1e7d4f;
+  }
+
+  .etiqueta {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+  }
+
+  .monto {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .desglose {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 0.82rem;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+}
+
+.titulo-seccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.movimientos {
+  // Espacio para la barra de acciones fija.
+  margin-bottom: 16px;
+
+  .item-movil {
+    cursor: default;
+    min-height: 60px;
+    padding-right: 4px;
+  }
+}
+
+.icono-tipo {
+  color: #b3261e;
+  flex-shrink: 0;
+
+  &.pago {
+    color: #1e7d4f;
+  }
+}
+
+.item-monto.pago {
+  color: #1e7d4f;
+}
+
+.vacio {
+  color: #5b6272;
+}
+
+// Acciones principales siempre a la mano del pulgar.
+.barra-acciones {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 12px;
+  background: linear-gradient(to top, var(--brand-bg) 75%, transparent);
+
+  button {
+    flex: 1;
+    height: 48px;
+  }
+}

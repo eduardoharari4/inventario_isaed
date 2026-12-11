@@ -142,3 +142,169 @@ p {
   overflow: hidden;
   overflow-x: auto;
 }
+
+// =====================================================================
+// CELULAR (≤ 599px). Debe coincidir con ANCHO_MOVIL en pantalla.service.ts
+// =====================================================================
+:root {
+  --barra-inferior-alto: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+// Utilidades para mostrar/ocultar según el tamaño de pantalla.
+@media (max-width: 599.98px) {
+  .solo-escritorio {
+    display: none !important;
+  }
+}
+@media (min-width: 600px) {
+  .solo-movil {
+    display: none !important;
+  }
+}
+
+// Botón flotante con la acción principal de cada pantalla (solo celular),
+// arriba de la barra de navegación inferior.
+.fab-movil {
+  position: fixed !important;
+  right: 16px;
+  bottom: calc(var(--barra-inferior-alto) + var(--safe-bottom) + 16px);
+  z-index: 20;
+  background-color: var(--brand-primary) !important;
+  color: #fff !important;
+}
+
+// Lista de tarjetas que sustituye a las tablas en el celular.
+.lista-movil {
+  display: flex;
+  flex-direction: column;
+  background: var(--brand-surface);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  overflow: hidden;
+  // Espacio para que el botón flotante no tape la última tarjeta.
+  margin-bottom: 72px;
+}
+
+.item-movil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--brand-border);
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:active {
+    background: #eef1f7;
+  }
+
+  .item-cuerpo {
+    flex: 1;
+    min-width: 0; // permite que el texto largo haga salto de línea
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .item-titulo {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #1a1d29;
+    overflow-wrap: anywhere;
+  }
+
+  .item-sub {
+    font-size: 0.82rem;
+    color: #5b6272;
+    overflow-wrap: anywhere;
+  }
+
+  .item-fila {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .item-monto {
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .item-flecha {
+    color: #9aa0b0;
+    flex-shrink: 0;
+  }
+}
+
+// Fila de herramientas en celular: buscador + botón de orden/filtros.
+.herramientas-movil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+
+  .mat-mdc-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 599.98px) {
+  // iOS hace zoom al enfocar un campo con letra menor a 16px.
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  // Los campos de búsqueda/filtros ocupan todo el ancho y sin hueco de "hint".
+  .herramientas-movil .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+
+  // Diálogos a pantalla completa, con los botones fijos abajo.
+  .cdk-overlay-pane.mat-mdc-dialog-panel {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    border-radius: 0 !important;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .mat-mdc-dialog-content {
+    flex: 1;
+    max-height: none !important;
+  }
+
+  .mat-mdc-dialog-actions {
+    border-top: 1px solid var(--brand-border);
+    padding: 8px 16px !important;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+}

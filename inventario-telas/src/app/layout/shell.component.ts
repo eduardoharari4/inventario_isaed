@@ -1,14 +1,18 @@
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet, Router } from '@angular/router';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { map } from 'rxjs/operators';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../core/services/auth.service';
+import { PantallaService } from '../core/services/pantalla.service';
+
+interface AccesoInferior {
+  ruta: string;
+  icono: string;
+  etiqueta: string;
+}
 
 @Component({
   selector: 'app-shell',
@@ -27,19 +31,26 @@ import { AuthService } from '../core/services/auth.service';
   styleUrl: './shell.component.scss'
 })
 export class ShellComponent {
-  private breakpointObserver = inject(BreakpointObserver);
   auth = inject(AuthService);
+  pantalla = inject(PantallaService);
   private router = inject(Router);
 
-  isHandset = toSignal(
-    this.breakpointObserver.observe(Breakpoints.Handset).pipe(map((result) => result.matches)),
-    { initialValue: false }
-  );
-
-  closeIfHandset(drawer: { close: () => void }) {
-    if (this.isHandset()) {
-      drawer.close();
+  /** Secciones de la barra inferior en celular; el resto queda en "Más". */
+  accesosInferiores(): AccesoInferior[] {
+    const accesos: AccesoInferior[] = [
+      { ruta: '/remisiones', icono: 'receipt_long', etiqueta: 'Remisiones' },
+      { ruta: '/telas', icono: 'checkroom', etiqueta: 'Telas' }
+    ];
+    if (this.auth.esDueno()) {
+      accesos.push({ ruta: '/saldos', icono: 'account_balance_wallet', etiqueta: 'Saldos' });
+    } else if (this.auth.isAdmin()) {
+      accesos.push({ ruta: '/clientes', icono: 'groups', etiqueta: 'Clientes' });
     }
+    return accesos;
+  }
+
+  cerrarSiMovil(drawer: { close: () => void }) {
+    if (this.pantalla.esMovil()) drawer.close();
   }
 
   async logout() {

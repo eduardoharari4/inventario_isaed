@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,9 @@ import { ClienteFormDialogComponent } from './cliente-form-dialog.component';
 import { mensajeError } from '../../shared/utils/errors';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { ordenarPor } from '../../shared/utils/orden';
+import { PantallaService } from '../../core/services/pantalla.service';
+import { OpcionOrden, OrdenMenuComponent } from '../../shared/components/orden-menu.component';
+import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-clientes-list',
@@ -27,6 +30,8 @@ import { ordenarPor } from '../../shared/utils/orden';
     MatInputModule,
     MatTableModule,
     MatSortModule,
+    MatMenuModule,
+    OrdenMenuComponent,
     MatDialogModule
   ],
   templateUrl: './clientes-list.component.html',
@@ -38,6 +43,16 @@ export class ClientesListComponent {
   cargando = signal(true);
   columnas = ['nombre', 'ciudad', 'telefono', 'acciones'];
   orden = signal<Sort | null>(null);
+  readonly pantalla = inject(PantallaService);
+  readonly opcionesOrden: OpcionOrden[] = [
+    { etiqueta: 'Nombre (A–Z)', active: 'nombre', direction: 'asc' },
+    { etiqueta: 'Nombre (Z–A)', active: 'nombre', direction: 'desc' },
+    { etiqueta: 'Ciudad', active: 'ciudad', direction: 'asc' }
+  ];
+
+  soloDigitos(telefono: string): string {
+    return telefono.replace(/[^\d+]/g, '');
+  }
 
   constructor(
     private clientesService: ClientesService,

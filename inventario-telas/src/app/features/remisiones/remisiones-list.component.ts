@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,6 +16,9 @@ import { AuthService } from '../../core/services/auth.service';
 import { mensajeError } from '../../shared/utils/errors';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { ordenarPor } from '../../shared/utils/orden';
+import { PantallaService } from '../../core/services/pantalla.service';
+import { OpcionOrden, OrdenMenuComponent } from '../../shared/components/orden-menu.component';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 
 type FiltroEstado = 'todas' | EstadoRemision;
 
@@ -34,7 +37,9 @@ type FiltroEstado = 'todas' | EstadoRemision;
     MatSelectModule,
     MatTableModule,
     MatSortModule,
-    MatChipsModule
+    MatChipsModule,
+    MatButtonToggleModule,
+    OrdenMenuComponent
   ],
   templateUrl: './remisiones-list.component.html',
   styleUrl: './remisiones-list.component.scss'
@@ -44,6 +49,19 @@ export class RemisionesListComponent {
   cargando = signal(true);
   columnas = ['folio', 'fecha', 'cliente', 'total', 'estado', 'acciones'];
   orden = signal<Sort | null>(null);
+  readonly pantalla = inject(PantallaService);
+  mostrarFiltros = signal(false);
+  readonly opcionesOrden: OpcionOrden[] = [
+    { etiqueta: 'Más recientes', active: 'folio', direction: 'desc' },
+    { etiqueta: 'Más antiguas', active: 'folio', direction: 'asc' },
+    { etiqueta: 'Cliente (A–Z)', active: 'cliente', direction: 'asc' },
+    { etiqueta: 'Mayor total', active: 'total', direction: 'desc' },
+    { etiqueta: 'Menor total', active: 'total', direction: 'asc' }
+  ];
+
+  hayFiltros(): boolean {
+    return this.filtroEstado() !== 'todas' || !!this.desde() || !!this.hasta();
+  }
 
   filtro = signal('');
   filtroEstado = signal<FiltroEstado>('todas');

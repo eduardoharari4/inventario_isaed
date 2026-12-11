@@ -1,6 +1,15 @@
 <div class="header-row">
   <h2>Telas e inventario</h2>
-  <div class="acciones-header">
+  <button
+    mat-icon-button
+    class="solo-movil"
+    (click)="descargarExcel()"
+    [disabled]="cargando() || exportando() || filas().length === 0"
+    aria-label="Descargar Excel"
+  >
+    <mat-icon>download</mat-icon>
+  </button>
+  <div class="acciones-header solo-escritorio">
     <button
       mat-stroked-button
       (click)="descargarExcel()"
@@ -27,10 +36,20 @@
   <mat-button-toggle value="agotadas">Agotadas ({{ conteoAgotadas() }})</mat-button-toggle>
 </mat-button-toggle-group>
 
-<mat-form-field appearance="outline" class="filtro">
-  <mat-label>Buscar por nombre, composición o color</mat-label>
-  <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
-</mat-form-field>
+@if (pantalla.esMovil()) {
+  <div class="herramientas-movil">
+    <mat-form-field appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Buscar tela" spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
+    </mat-form-field>
+    <app-orden-menu [opciones]="opcionesOrden()" [(orden)]="orden" />
+  </div>
+} @else {
+  <mat-form-field appearance="outline" class="filtro">
+    <mat-label>Buscar por nombre, composición o color</mat-label>
+    <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
+  </mat-form-field>
+}
 
 @if (cargando()) {
   <p>Cargando...</p>
@@ -44,6 +63,29 @@
       No hay telas con existencia.
     }
   </p>
+} @else if (pantalla.esMovil()) {
+  <div class="lista-movil">
+    @for (t of filasFiltradas(); track t.id) {
+      <a class="item-movil" [routerLink]="['/telas', t.id]">
+        <div class="item-cuerpo">
+          <span class="item-titulo">{{ t.nombre }}</span>
+          <span class="item-sub">
+            {{ t.composicion }}@if (t.composicion && t.color) { · }{{ t.color }}
+          </span>
+          @if (auth.esDueno() && t.rollosDisponibles > 0) {
+            <span class="item-sub">
+              {{ t.precio_costo | currency: 'MXN' }}/m · Inventario {{ t.metrosDisponibles * t.precio_costo | currency: 'MXN' }}
+            </span>
+          }
+        </div>
+        <div class="existencia">
+          <span class="metros">{{ t.metrosDisponibles | number: '1.0-1' }} m</span>
+          <span class="rollos">{{ t.rollosDisponibles }} {{ t.rollosDisponibles === 1 ? 'rollo' : 'rollos' }}</span>
+        </div>
+        <mat-icon class="item-flecha">chevron_right</mat-icon>
+      </a>
+    }
+  </div>
 } @else {
   <div class="tabla-scroll">
     <table mat-table [dataSource]="filasFiltradas()" matSort [matSortActive]="orden()?.active ?? ''" [matSortDirection]="orden()?.direction ?? ''" (matSortChange)="orden.set($event)">
@@ -107,4 +149,10 @@
       <tr mat-footer-row *matFooterRowDef="columnas()" class="fila-footer" [hidden]="!auth.esDueno()"></tr>
     </table>
   </div>
+}
+
+@if (pantalla.esMovil()) {
+  <button mat-fab class="fab-movil" (click)="abrirNuevaTela()" aria-label="Nueva tela">
+    <mat-icon>add</mat-icon>
+  </button>
 }

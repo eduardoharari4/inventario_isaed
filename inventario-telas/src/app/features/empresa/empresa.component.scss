@@ -13,3 +13,9 @@
 .full-width {
   width: 100%;
 }
+
+@media (max-width: 599.98px) {
+  .form {
+    max-width: none;
+  }
+}

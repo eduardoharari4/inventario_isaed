@@ -18,7 +18,7 @@
 
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Precio de costo por metro</mat-label>
-      <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" type="number" min="0" step="0.01" [(ngModel)]="precioCosto" name="precioCosto" required />
+      <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" type="number" inputmode="decimal" min="0" step="0.01" [(ngModel)]="precioCosto" name="precioCosto" required />
       <span matTextPrefix>$&nbsp;</span>
     </mat-form-field>
 

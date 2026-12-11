@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,6 +18,8 @@ import { mensajeError } from '../../shared/utils/errors';
 import { AuthService } from '../../core/services/auth.service';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { ordenarPor } from '../../shared/utils/orden';
+import { PantallaService } from '../../core/services/pantalla.service';
+import { OpcionOrden, OrdenMenuComponent } from '../../shared/components/orden-menu.component';
 
 interface TelaFila extends Tela {
   rollosDisponibles: number;
@@ -39,6 +41,8 @@ interface TelaFila extends Tela {
     MatSortModule,
     MatButtonToggleModule,
     MatTooltipModule,
+    RouterLink,
+    OrdenMenuComponent,
     MatDialogModule
   ],
   templateUrl: './telas-list.component.html',
@@ -53,6 +57,22 @@ export class TelasListComponent {
   vista = signal<'existencia' | 'agotadas'>('existencia');
   readonly auth = inject(AuthService);
   orden = signal<Sort | null>(null);
+  readonly pantalla = inject(PantallaService);
+
+  opcionesOrden(): OpcionOrden[] {
+    const opciones: OpcionOrden[] = [
+      { etiqueta: 'Nombre (A–Z)', active: 'nombre', direction: 'asc' },
+      { etiqueta: 'Nombre (Z–A)', active: 'nombre', direction: 'desc' },
+      { etiqueta: 'Más metros', active: 'metros', direction: 'desc' },
+      { etiqueta: 'Menos metros', active: 'metros', direction: 'asc' },
+      { etiqueta: 'Más rollos', active: 'rollos', direction: 'desc' },
+      { etiqueta: 'Color', active: 'color', direction: 'asc' }
+    ];
+    if (this.auth.esDueno()) {
+      opciones.push({ etiqueta: 'Mayor costo de inventario', active: 'costo', direction: 'desc' });
+    }
+    return opciones;
+  }
 
   /** Costos y totales solo los ve el dueño. */
   columnas(): string[] {

@@ -1,6 +1,8 @@
 import { CargoManual, Cliente, Empresa, Pago, Remision } from '../../shared/models/models';
 
 export interface MovimientoCuenta {
+  tipo: 'remision' | 'cargo' | 'pago';
+  id: number; // id de la remisión, del cargo o del pago
   fecha: string; // yyyy-mm-dd
   concepto: string;
   cargo: number;
@@ -39,6 +41,8 @@ export function armarEstadoCuenta(
         concepto: `Nota de remisión #${r.folio}`,
         cargo: Number(r.subtotal),
         abono: 0,
+        tipo: 'remision' as const,
+        id: r.id,
         orden: 0,
         creado: r.created_at
       })),
@@ -47,6 +51,8 @@ export function armarEstadoCuenta(
       concepto: c.concepto ? `Cargo: ${c.concepto}` : 'Cargo',
       cargo: Number(c.monto),
       abono: 0,
+      tipo: 'cargo' as const,
+      id: c.id,
       orden: 0,
       creado: c.created_at
     })),
@@ -55,6 +61,8 @@ export function armarEstadoCuenta(
       concepto: p.forma_pago ? `Pago (${p.forma_pago})` : 'Pago',
       cargo: 0,
       abono: Number(p.monto),
+      tipo: 'pago' as const,
+      id: p.id,
       orden: 1,
       creado: p.created_at
     }))
@@ -67,9 +75,9 @@ export function armarEstadoCuenta(
   );
 
   let saldo = 0;
-  const movimientos = base.map(({ fecha, concepto, cargo, abono }) => {
+  const movimientos = base.map(({ tipo, id, fecha, concepto, cargo, abono }) => {
     saldo = redondear(saldo + cargo - abono);
-    return { fecha, concepto, cargo, abono, saldo };
+    return { tipo, id, fecha, concepto, cargo, abono, saldo };
   });
 
   const totalCargos = redondear(movimientos.reduce((a, m) => a + m.cargo, 0));

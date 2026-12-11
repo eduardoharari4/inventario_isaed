@@ -1,5 +1,80 @@
 <h2>Saldos de clientes</h2>
 
+@if (pantalla.esMovil()) {
+  <!-- ===== Celular ===== -->
+  <div class="herramientas-movil">
+    <mat-form-field appearance="outline">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        placeholder="Buscar cliente"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        [(ngModel)]="filtro"
+      />
+    </mat-form-field>
+    <button
+      mat-icon-button
+      class="boton-filtros"
+      [class.con-filtro]="soloConSaldo() || orden() !== 'nombre-asc'"
+      [matMenuTriggerFor]="menuFiltros"
+      aria-label="Ordenar y filtrar"
+    >
+      <mat-icon>tune</mat-icon>
+    </button>
+    <mat-menu #menuFiltros="matMenu">
+      @for (o of opcionesOrden; track o.valor) {
+        <button mat-menu-item (click)="orden.set(o.valor)">
+          <mat-icon>{{ orden() === o.valor ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon>
+          <span>{{ o.etiqueta }}</span>
+        </button>
+      }
+      <mat-divider />
+      <button mat-menu-item (click)="soloConSaldo.set(!soloConSaldo())">
+        <mat-icon>{{ soloConSaldo() ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+        <span>Solo con saldo pendiente</span>
+      </button>
+    </mat-menu>
+  </div>
+
+  @if (!cargando() && saldosFiltrados().length > 0) {
+    <div class="resumen-movil">
+      <span class="etiqueta">Por cobrar</span>
+      <span class="valor">{{ totalSaldoPendiente() | currency: 'MXN' }}</span>
+      <span class="desglose">
+        Cargos {{ corta(totalCargos()) }} · Pagos {{ corta(totalPagos()) }} ·
+        {{ saldosFiltrados().length }} clientes
+      </span>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p>Cargando...</p>
+  } @else if (saldosFiltrados().length === 0) {
+    <p>No hay clientes.</p>
+  } @else {
+    <div class="lista-movil">
+      @for (s of saldosFiltrados(); track s.cliente_id) {
+        <a class="item-movil" [routerLink]="['/saldos', s.cliente_id]">
+          <div class="item-cuerpo">
+            <span class="item-titulo">{{ s.nombre }}</span>
+            <div class="item-fila">
+              <span class="item-monto" [class.deudor]="s.saldo > 0" [class.a-favor]="s.saldo < 0">
+                {{ (s.saldo < 0 ? -s.saldo : s.saldo) | currency: 'MXN' }}
+              </span>
+              <span class="estado-saldo" [class.deudor]="s.saldo > 0" [class.a-favor]="s.saldo < 0">
+                {{ s.saldo > 0 ? 'Debe' : s.saldo < 0 ? 'A favor' : 'Al corriente' }}
+              </span>
+            </div>
+          </div>
+          <mat-icon class="item-flecha">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  }
+} @else {
+<!-- ===== Escritorio ===== -->
 <div class="filtros">
   <mat-form-field appearance="outline" class="filtro">
     <mat-label>Buscar cliente</mat-label>
@@ -131,4 +206,5 @@
       </mat-expansion-panel>
     }
   </mat-accordion>
+}
 }

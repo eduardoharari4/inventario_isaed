@@ -43,3 +43,32 @@
 :host ::ng-deep th.col-num .mat-sort-header-container {
   justify-content: flex-end;
 }
+
+// ---- Celular ----
+@media (max-width: 599.98px) {
+  .vista-toggle {
+    width: 100%;
+    margin-bottom: 10px;
+
+    mat-button-toggle {
+      flex: 1;
+    }
+  }
+}
+
+.existencia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+
+  .metros {
+    font-weight: 700;
+    color: #1a1d29;
+  }
+
+  .rollos {
+    font-size: 0.78rem;
+    color: #5b6272;
+  }
+}

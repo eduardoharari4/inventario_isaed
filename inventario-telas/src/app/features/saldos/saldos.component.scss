@@ -89,3 +89,61 @@
 .sin-pagos {
   color: var(--mat-sys-on-surface-variant, #666);
 }
+
+// ---- Celular ----
+.boton-filtros.con-filtro {
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+}
+
+.resumen-movil {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--brand-primary);
+  color: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+
+  .etiqueta {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+  }
+
+  .valor {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .desglose {
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+}
+
+.item-monto.a-favor,
+.estado-saldo.a-favor {
+  color: #1e7d4f;
+}
+
+.estado-saldo {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #eef1f5;
+  color: #5b6272;
+
+  &.deudor {
+    background: #fbe9e7;
+    color: #b3261e;
+  }
+
+  &.a-favor {
+    background: #e6f4ec;
+  }
+}

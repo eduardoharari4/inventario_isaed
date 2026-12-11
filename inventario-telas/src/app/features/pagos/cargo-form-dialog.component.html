@@ -7,7 +7,7 @@
   <form class="form">
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Monto</mat-label>
-      <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" type="number" min="0.01" step="0.01" [(ngModel)]="monto" name="monto" required />
+      <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" type="number" inputmode="decimal" min="0.01" step="0.01" [(ngModel)]="monto" name="monto" required />
       <span matTextPrefix>$&nbsp;</span>
     </mat-form-field>
 

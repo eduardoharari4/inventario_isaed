@@ -66,6 +66,12 @@ export const routes: Routes = [
           import('./features/saldos/saldos.component').then((m) => m.SaldosComponent)
       },
       {
+        path: 'saldos/:id',
+        canActivate: [duenoGuard],
+        loadComponent: () =>
+          import('./features/saldos/saldo-cliente.component').then((m) => m.SaldoClienteComponent)
+      },
+      {
         path: 'empresa',
         canActivate: [adminGuard],
         loadComponent: () =>

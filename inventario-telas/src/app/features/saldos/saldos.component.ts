@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -21,6 +21,12 @@ import { CargoFormDialogComponent } from '../pagos/cargo-form-dialog.component';
 import { EstadoCuentaDialogComponent } from './estado-cuenta-dialog.component';
 import { MatSelectModule } from '@angular/material/select';
 import { ordenarPor } from '../../shared/utils/orden';
+import { monedaCorta } from '../../shared/utils/moneda';
+import { PantallaService } from '../../core/services/pantalla.service';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
+
+type OrdenSaldos = 'nombre-asc' | 'nombre-desc' | 'saldo-desc' | 'saldo-asc';
 
 @Component({
   selector: 'app-saldos',
@@ -38,7 +44,9 @@ import { ordenarPor } from '../../shared/utils/orden';
     MatDialogModule,
     MatExpansionModule,
     MatCheckboxModule,
-    MatSelectModule
+    MatSelectModule,
+    MatMenuModule,
+    MatDividerModule
   ],
   templateUrl: './saldos.component.html',
   styleUrl: './saldos.component.scss'
@@ -47,7 +55,15 @@ export class SaldosComponent {
   saldos = signal<SaldoCliente[]>([]);
   filtro = signal('');
   soloConSaldo = signal(false);
-  orden = signal<'nombre-asc' | 'nombre-desc' | 'saldo-desc' | 'saldo-asc'>('nombre-asc');
+  orden = signal<OrdenSaldos>('nombre-asc');
+  readonly pantalla = inject(PantallaService);
+  readonly corta = monedaCorta;
+  readonly opcionesOrden: { valor: OrdenSaldos; etiqueta: string }[] = [
+    { valor: 'nombre-asc', etiqueta: 'Nombre (A–Z)' },
+    { valor: 'nombre-desc', etiqueta: 'Nombre (Z–A)' },
+    { valor: 'saldo-desc', etiqueta: 'Saldo (mayor a menor)' },
+    { valor: 'saldo-asc', etiqueta: 'Saldo (menor a mayor)' }
+  ];
   cargando = signal(true);
   pagosPorCliente = signal<Map<number, Pago[]>>(new Map());
   cargosPorCliente = signal<Map<number, CargoManual[]>>(new Map());
