@@ -54,8 +54,21 @@
   font-weight: 600;
 }
 
-.detalle-saldo p {
-  margin: 2px 0;
+.detalle-saldo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+
+  p {
+    margin: 2px 0;
+  }
+}
+
+.orden {
+  width: 220px;
 }
 
 .lista-pagos {

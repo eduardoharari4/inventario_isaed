@@ -6,6 +6,8 @@ export interface Profile {
   id: string;
   nombre: string;
   rol: Rol;
+  /** Dueño del negocio: el único que ve saldos, reportes, costos y totales. */
+  es_dueno?: boolean;
   created_at: string;
 }
 

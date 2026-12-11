@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -32,7 +32,11 @@ export class LoginComponent {
   cargando = signal(false);
   error = signal('');
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router, route: ActivatedRoute) {
+    if (route.snapshot.queryParamMap.get('expirada')) {
+      this.error.set('Tu sesión se cerró porque pasaron 2 horas. Vuelve a iniciar sesión.');
+    }
+  }
 
   toggleModo() {
     this.modo.set(this.modo() === 'login' ? 'signup' : 'login');

@@ -6,6 +6,16 @@
     <input matInput spellcheck="false" autocorrect="off" autocapitalize="off" [(ngModel)]="filtro" />
   </mat-form-field>
 
+  <mat-form-field appearance="outline" class="orden">
+    <mat-label>Ordenar por</mat-label>
+    <mat-select [(ngModel)]="orden">
+      <mat-option value="nombre-asc">Nombre (A–Z)</mat-option>
+      <mat-option value="nombre-desc">Nombre (Z–A)</mat-option>
+      <mat-option value="saldo-desc">Saldo (mayor a menor)</mat-option>
+      <mat-option value="saldo-asc">Saldo (menor a mayor)</mat-option>
+    </mat-select>
+  </mat-form-field>
+
   <mat-checkbox [(ngModel)]="soloConSaldo">Solo con saldo pendiente</mat-checkbox>
 </div>
 
@@ -42,8 +52,14 @@
         </mat-expansion-panel-header>
 
         <div class="detalle-saldo">
-          <p>Cargos totales sin IVA (remisiones + deudas manuales): {{ s.total_cargos | currency: 'MXN' }}</p>
-          <p>Pagos recibidos: {{ s.total_pagos | currency: 'MXN' }}</p>
+          <div>
+            <p>Cargos totales sin IVA (remisiones + deudas manuales): {{ s.total_cargos | currency: 'MXN' }}</p>
+            <p>Pagos recibidos: {{ s.total_pagos | currency: 'MXN' }}</p>
+          </div>
+          <button mat-flat-button color="primary" (click)="abrirEstadoCuenta(s, $event)">
+            <mat-icon>description</mat-icon>
+            Estado de cuenta
+          </button>
         </div>
 
         <h4>Notas de remisión</h4>

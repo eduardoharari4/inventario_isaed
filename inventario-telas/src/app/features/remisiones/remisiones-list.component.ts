@@ -14,6 +14,8 @@ import { RemisionesService } from './remisiones.service';
 import { Cliente, EstadoRemision, Remision } from '../../shared/models/models';
 import { AuthService } from '../../core/services/auth.service';
 import { mensajeError } from '../../shared/utils/errors';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { ordenarPor } from '../../shared/utils/orden';
 
 type FiltroEstado = 'todas' | EstadoRemision;
 
@@ -31,6 +33,7 @@ type FiltroEstado = 'todas' | EstadoRemision;
     MatInputModule,
     MatSelectModule,
     MatTableModule,
+    MatSortModule,
     MatChipsModule
   ],
   templateUrl: './remisiones-list.component.html',
@@ -40,6 +43,7 @@ export class RemisionesListComponent {
   remisiones = signal<(Remision & { cliente: Cliente })[]>([]);
   cargando = signal(true);
   columnas = ['folio', 'fecha', 'cliente', 'total', 'estado', 'acciones'];
+  orden = signal<Sort | null>(null);
 
   filtro = signal('');
   filtroEstado = signal<FiltroEstado>('todas');
@@ -71,12 +75,21 @@ export class RemisionesListComponent {
     const desde = this.desde();
     const hasta = this.hasta();
 
-    return this.remisiones().filter((r) => {
+    const filtradas = this.remisiones().filter((r) => {
       if (estado !== 'todas' && r.estado !== estado) return false;
       if (desde && r.fecha < desde) return false;
       if (hasta && r.fecha > hasta) return false;
       if (!f) return true;
       return r.cliente.nombre.toLowerCase().includes(f) || String(r.folio).includes(f);
+    });
+    return ordenarPor(filtradas, this.orden(), (r, col) => {
+      switch (col) {
+        case 'fecha': return r.fecha;
+        case 'cliente': return r.cliente.nombre;
+        case 'total': return Number(r.total);
+        case 'estado': return r.estado;
+        default: return r.folio;
+      }
     });
   }
 

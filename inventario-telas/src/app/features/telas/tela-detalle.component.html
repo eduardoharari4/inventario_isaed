@@ -7,13 +7,17 @@
     <div>
       <h2>{{ t.nombre }}</h2>
       <p class="composicion">{{ t.composicion }}@if (t.color) { &middot; {{ t.color }} }</p>
-      <p class="precio">{{ t.precio_costo | currency: 'MXN' }} costo / metro</p>
+      @if (auth.esDueno()) {
+        <p class="precio">{{ t.precio_costo | currency: 'MXN' }} costo / metro</p>
+      }
     </div>
     <div class="resumen">
       <mat-chip-set>
         <mat-chip>{{ rollosDisponibles() }} rollos disponibles</mat-chip>
         <mat-chip>{{ totalMetrosDisponibles() | number: '1.0-2' }} m disponibles</mat-chip>
-        <mat-chip>{{ totalMetrosDisponibles() * t.precio_costo | currency: 'MXN' }} en inventario</mat-chip>
+        @if (auth.esDueno()) {
+          <mat-chip>{{ totalMetrosDisponibles() * t.precio_costo | currency: 'MXN' }} en inventario</mat-chip>
+        }
       </mat-chip-set>
     </div>
   </div>

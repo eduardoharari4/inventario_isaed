@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { duenoGuard } from './core/guards/dueno.guard';
 
 export const routes: Routes = [
   {
@@ -54,13 +55,13 @@ export const routes: Routes = [
       },
       {
         path: 'reportes',
-        canActivate: [adminGuard],
+        canActivate: [duenoGuard],
         loadComponent: () =>
           import('./features/reportes/reportes.component').then((m) => m.ReportesComponent)
       },
       {
         path: 'saldos',
-        canActivate: [adminGuard],
+        canActivate: [duenoGuard],
         loadComponent: () =>
           import('./features/saldos/saldos.component').then((m) => m.SaldosComponent)
       },

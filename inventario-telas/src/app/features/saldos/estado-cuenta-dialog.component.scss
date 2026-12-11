@@ -1,0 +1,115 @@
+.resumen {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.resumen-item {
+  flex: 1 1 140px;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .etiqueta {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #5b6272;
+  }
+
+  .valor {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  &.destacado {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+
+    .etiqueta,
+    .valor {
+      color: #fff;
+    }
+  }
+
+  &.a-favor {
+    background: #1e7d4f;
+    border-color: #1e7d4f;
+  }
+}
+
+.tabla-scroll {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--brand-radius);
+  margin-bottom: 16px;
+}
+
+.movimientos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+
+  th,
+  td {
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td:nth-child(2) {
+    white-space: normal;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #eef1f7;
+    font-weight: 600;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8f9fb;
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  .pago {
+    color: #1e7d4f;
+  }
+}
+
+.telefono {
+  width: 100%;
+  max-width: 320px;
+}
+
+.vacio,
+.error {
+  color: #5b6272;
+}
+
+.error {
+  color: #b3261e;
+}
+
+.acciones {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.espacio {
+  flex: 1;
+}
+
+.btn-whatsapp {
+  background-color: #167a45 !important;
+  color: #fff !important;
+}

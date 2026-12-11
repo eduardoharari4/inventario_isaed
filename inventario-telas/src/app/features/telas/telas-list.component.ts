@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,12 +7,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TelasService } from './telas.service';
 import { Tela } from '../../shared/models/models';
 import { TelaFormDialogComponent } from './tela-form-dialog.component';
 import { mensajeError } from '../../shared/utils/errors';
+import { AuthService } from '../../core/services/auth.service';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { ordenarPor } from '../../shared/utils/orden';
 
 interface TelaFila extends Tela {
   rollosDisponibles: number;
@@ -31,6 +36,9 @@ interface TelaFila extends Tela {
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
+    MatSortModule,
+    MatButtonToggleModule,
+    MatTooltipModule,
     MatDialogModule
   ],
   templateUrl: './telas-list.component.html',
@@ -40,7 +48,18 @@ export class TelasListComponent {
   filas = signal<TelaFila[]>([]);
   filtro = signal('');
   cargando = signal(true);
-  columnas = ['nombre', 'composicion', 'color', 'precio', 'rollos', 'metros', 'costo', 'acciones'];
+  exportando = signal(false);
+  /** 'existencia' = telas con rollos disponibles; 'agotadas' = telas en 0. */
+  vista = signal<'existencia' | 'agotadas'>('existencia');
+  readonly auth = inject(AuthService);
+  orden = signal<Sort | null>(null);
+
+  /** Costos y totales solo los ve el dueño. */
+  columnas(): string[] {
+    return this.auth.esDueno()
+      ? ['nombre', 'composicion', 'color', 'precio', 'rollos', 'metros', 'costo', 'acciones']
+      : ['nombre', 'composicion', 'color', 'rollos', 'metros', 'acciones'];
+  }
 
   constructor(
     private telasService: TelasService,
@@ -71,15 +90,41 @@ export class TelasListComponent {
     }
   }
 
+  private agotada(t: TelaFila): boolean {
+    return t.rollosDisponibles === 0;
+  }
+
+  conteoExistencia(): number {
+    return this.filas().filter((t) => !this.agotada(t)).length;
+  }
+
+  conteoAgotadas(): number {
+    return this.filas().filter((t) => this.agotada(t)).length;
+  }
+
   filasFiltradas(): TelaFila[] {
+    const enAgotadas = this.vista() === 'agotadas';
+    const base = this.filas().filter((t) => this.agotada(t) === enAgotadas);
     const f = this.filtro().trim().toLowerCase();
-    if (!f) return this.filas();
-    return this.filas().filter(
-      (t) =>
-        t.nombre.toLowerCase().includes(f) ||
-        t.composicion.toLowerCase().includes(f) ||
-        t.color.toLowerCase().includes(f)
-    );
+    const filtradas = !f
+      ? base
+      : base.filter(
+          (t) =>
+            t.nombre.toLowerCase().includes(f) ||
+            t.composicion.toLowerCase().includes(f) ||
+            t.color.toLowerCase().includes(f)
+        );
+    return ordenarPor(filtradas, this.orden(), (t, col) => {
+      switch (col) {
+        case 'precio': return Number(t.precio_costo);
+        case 'rollos': return t.rollosDisponibles;
+        case 'metros': return t.metrosDisponibles;
+        case 'costo': return t.metrosDisponibles * Number(t.precio_costo);
+        case 'composicion': return t.composicion;
+        case 'color': return t.color;
+        default: return t.nombre;
+      }
+    });
   }
 
   totalRollos(): number {
@@ -95,6 +140,19 @@ export class TelasListComponent {
       (acc, t) => acc + t.metrosDisponibles * Number(t.precio_costo),
       0
     );
+  }
+
+  async descargarExcel() {
+    this.exportando.set(true);
+    try {
+      // Carga diferida: la librería de Excel solo se descarga al usar el botón.
+      const { exportarInventarioExcel } = await import('./telas-excel');
+      await exportarInventarioExcel(this.filas(), this.auth.esDueno());
+    } catch {
+      this.snackBar.open('No se pudo generar el archivo de Excel', 'Cerrar', { duration: 4000 });
+    } finally {
+      this.exportando.set(false);
+    }
   }
 
   abrirDetalle(tela: TelaFila) {

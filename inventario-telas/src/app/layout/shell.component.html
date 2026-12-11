@@ -19,14 +19,6 @@
           <mat-icon matListItemIcon>groups</mat-icon>
           <span matListItemTitle>Clientes</span>
         </a>
-        <a mat-list-item routerLink="/reportes" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
-          <mat-icon matListItemIcon>insights</mat-icon>
-          <span matListItemTitle>Reporte del negocio</span>
-        </a>
-        <a mat-list-item routerLink="/saldos" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
-          <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
-          <span matListItemTitle>Saldos de clientes</span>
-        </a>
         <a mat-list-item routerLink="/empresa" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
           <mat-icon matListItemIcon>store</mat-icon>
           <span matListItemTitle>Datos de la empresa</span>
@@ -34,6 +26,16 @@
         <a mat-list-item routerLink="/usuarios" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
           <mat-icon matListItemIcon>manage_accounts</mat-icon>
           <span matListItemTitle>Usuarios</span>
+        </a>
+      }
+      @if (auth.esDueno()) {
+        <a mat-list-item routerLink="/reportes" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
+          <mat-icon matListItemIcon>insights</mat-icon>
+          <span matListItemTitle>Reporte del negocio</span>
+        </a>
+        <a mat-list-item routerLink="/saldos" routerLinkActive="active-link" (click)="closeIfHandset(drawer)">
+          <mat-icon matListItemIcon>account_balance_wallet</mat-icon>
+          <span matListItemTitle>Saldos de clientes</span>
         </a>
       }
     </mat-nav-list>

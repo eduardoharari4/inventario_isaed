@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,6 +13,7 @@ import { TelasService } from './telas.service';
 import { Rollo, Tela } from '../../shared/models/models';
 import { mensajeError } from '../../shared/utils/errors';
 import { redondear2 } from '../../shared/utils/numeros';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-tela-detalle',
@@ -34,6 +35,7 @@ import { redondear2 } from '../../shared/utils/numeros';
   styleUrl: './tela-detalle.component.scss'
 })
 export class TelaDetalleComponent {
+  readonly auth = inject(AuthService);
   tela = signal<Tela | null>(null);
   rollos = signal<Rollo[]>([]);
   cargando = signal(true);

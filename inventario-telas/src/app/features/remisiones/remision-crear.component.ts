@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,6 +15,7 @@ import { TelasService } from '../telas/telas.service';
 import { RemisionesService } from './remisiones.service';
 import { Cliente, Rollo, Tela } from '../../shared/models/models';
 import { redondear2 } from '../../shared/utils/numeros';
+import { AuthService } from '../../core/services/auth.service';
 
 type RolloDisponible = Rollo & { tela: Tela };
 
@@ -43,6 +44,7 @@ interface GrupoTela {
   styleUrl: './remision-crear.component.scss'
 })
 export class RemisionCrearComponent {
+  readonly auth = inject(AuthService);
   clientes = signal<Cliente[]>([]);
   grupos = signal<GrupoTela[]>([]);
   seleccionados = signal<Set<number>>(new Set());

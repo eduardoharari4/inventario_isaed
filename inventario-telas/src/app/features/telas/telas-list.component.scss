@@ -7,6 +7,18 @@
   margin-bottom: 12px;
 }
 
+.acciones-header {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vista-toggle {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 16px;
+}
+
 .filtro {
   width: 100%;
   max-width: 400px;
@@ -26,4 +38,8 @@
 
 .fila-clic {
   cursor: pointer;
+}
+
+:host ::ng-deep th.col-num .mat-sort-header-container {
+  justify-content: flex-end;
 }

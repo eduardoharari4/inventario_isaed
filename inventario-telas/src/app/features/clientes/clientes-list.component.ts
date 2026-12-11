@@ -12,6 +12,8 @@ import { ClientesService } from './clientes.service';
 import { Cliente } from '../../shared/models/models';
 import { ClienteFormDialogComponent } from './cliente-form-dialog.component';
 import { mensajeError } from '../../shared/utils/errors';
+import { MatSortModule, Sort } from '@angular/material/sort';
+import { ordenarPor } from '../../shared/utils/orden';
 
 @Component({
   selector: 'app-clientes-list',
@@ -24,6 +26,7 @@ import { mensajeError } from '../../shared/utils/errors';
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
+    MatSortModule,
     MatDialogModule
   ],
   templateUrl: './clientes-list.component.html',
@@ -34,6 +37,7 @@ export class ClientesListComponent {
   filtro = signal('');
   cargando = signal(true);
   columnas = ['nombre', 'ciudad', 'telefono', 'acciones'];
+  orden = signal<Sort | null>(null);
 
   constructor(
     private clientesService: ClientesService,
@@ -56,8 +60,12 @@ export class ClientesListComponent {
 
   clientesFiltrados(): Cliente[] {
     const f = this.filtro().trim().toLowerCase();
-    if (!f) return this.clientes();
-    return this.clientes().filter((c) => c.nombre.toLowerCase().includes(f));
+    const filtrados = !f
+      ? this.clientes()
+      : this.clientes().filter((c) => c.nombre.toLowerCase().includes(f));
+    return ordenarPor(filtrados, this.orden(), (c, col) =>
+      col === 'ciudad' ? c.ciudad : col === 'telefono' ? c.telefono : c.nombre
+    );
   }
 
   abrirNuevo() {

@@ -1,0 +1,97 @@
+<h2 mat-dialog-title>Estado de cuenta — {{ data.clienteNombre }}</h2>
+
+<mat-dialog-content>
+  @if (cargando()) {
+    <p>Cargando...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (estado(); as ec) {
+    <div class="resumen">
+      <div class="resumen-item">
+        <span class="etiqueta">Cargos</span>
+        <span class="valor">{{ ec.totalCargos | currency: 'MXN' }}</span>
+      </div>
+      <div class="resumen-item">
+        <span class="etiqueta">Pagos</span>
+        <span class="valor">{{ ec.totalAbonos | currency: 'MXN' }}</span>
+      </div>
+      <div class="resumen-item destacado" [class.a-favor]="ec.saldo < 0">
+        <span class="etiqueta">{{ ec.saldo < 0 ? 'Saldo a favor' : 'Saldo pendiente' }}</span>
+        <span class="valor">{{ (ec.saldo < 0 ? -ec.saldo : ec.saldo) | currency: 'MXN' }}</span>
+      </div>
+    </div>
+
+    @if (ec.movimientos.length === 0) {
+      <p class="vacio">Este cliente no tiene movimientos.</p>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="movimientos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th class="num">Cargo</th>
+              <th class="num">Pago</th>
+              <th class="num">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of ec.movimientos; track $index) {
+              <tr>
+                <td>{{ fechaTexto(m.fecha) }}</td>
+                <td>{{ m.concepto }}</td>
+                <td class="num">@if (m.cargo) { {{ m.cargo | currency: 'MXN' }} }</td>
+                <td class="num pago">@if (m.abono) { {{ m.abono | currency: 'MXN' }} }</td>
+                <td class="num">{{ m.saldo | currency: 'MXN' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="telefono">
+      <mat-label>WhatsApp del cliente</mat-label>
+      <mat-icon matPrefix>phone</mat-icon>
+      <input
+        matInput
+        type="tel"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        [ngModel]="telefono()"
+        (ngModelChange)="telefono.set($event)"
+        placeholder="10 dígitos"
+      />
+      @if (!telefonoValido()) {
+        <mat-hint>Sin número válido: WhatsApp te pedirá elegir el contacto.</mat-hint>
+      }
+    </mat-form-field>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="acciones">
+  <button mat-button mat-dialog-close>Cerrar</button>
+  <span class="espacio"></span>
+  @if (estado()) {
+    <button mat-button (click)="copiarTexto()" matTooltip="Copia el mensaje para pegarlo donde quieras">
+      <mat-icon>content_copy</mat-icon>
+      Copiar
+    </button>
+    @if (puedeCompartirArchivo()) {
+      <button mat-stroked-button (click)="compartirPdf()" matTooltip="Elige WhatsApp en el menú de compartir">
+        <mat-icon>share</mat-icon>
+        Compartir PDF
+      </button>
+    } @else {
+      <button mat-stroked-button (click)="descargarPdf()" matTooltip="Descarga el PDF para adjuntarlo en WhatsApp">
+        <mat-icon>picture_as_pdf</mat-icon>
+        Descargar PDF
+      </button>
+    }
+    <button mat-flat-button class="btn-whatsapp" (click)="enviarWhatsApp()">
+      <mat-icon>send</mat-icon>
+      Enviar por WhatsApp
+    </button>
+  }
+</mat-dialog-actions>

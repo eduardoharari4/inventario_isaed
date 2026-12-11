@@ -18,6 +18,9 @@ import { RemisionesService } from '../remisiones/remisiones.service';
 import { SaldoCliente, Pago, CargoManual, Remision } from '../../shared/models/models';
 import { PagoFormDialogComponent } from '../pagos/pago-form-dialog.component';
 import { CargoFormDialogComponent } from '../pagos/cargo-form-dialog.component';
+import { EstadoCuentaDialogComponent } from './estado-cuenta-dialog.component';
+import { MatSelectModule } from '@angular/material/select';
+import { ordenarPor } from '../../shared/utils/orden';
 
 @Component({
   selector: 'app-saldos',
@@ -34,7 +37,8 @@ import { CargoFormDialogComponent } from '../pagos/cargo-form-dialog.component';
     MatTableModule,
     MatDialogModule,
     MatExpansionModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatSelectModule
   ],
   templateUrl: './saldos.component.html',
   styleUrl: './saldos.component.scss'
@@ -43,6 +47,7 @@ export class SaldosComponent {
   saldos = signal<SaldoCliente[]>([]);
   filtro = signal('');
   soloConSaldo = signal(false);
+  orden = signal<'nombre-asc' | 'nombre-desc' | 'saldo-desc' | 'saldo-asc'>('nombre-asc');
   cargando = signal(true);
   pagosPorCliente = signal<Map<number, Pago[]>>(new Map());
   cargosPorCliente = signal<Map<number, CargoManual[]>>(new Map());
@@ -75,10 +80,23 @@ export class SaldosComponent {
 
   saldosFiltrados(): SaldoCliente[] {
     const f = this.filtro().trim().toLowerCase();
-    return this.saldos().filter((s) => {
+    const filtrados = this.saldos().filter((s) => {
       if (this.soloConSaldo() && s.saldo <= 0) return false;
       if (f && !s.nombre.toLowerCase().includes(f)) return false;
       return true;
+    });
+    const [active, direction] = this.orden().split('-') as [string, 'asc' | 'desc'];
+    return ordenarPor(filtrados, { active, direction }, (s, col) =>
+      col === 'saldo' ? Number(s.saldo) : s.nombre
+    );
+  }
+
+  abrirEstadoCuenta(saldo: SaldoCliente, event: Event) {
+    event.stopPropagation();
+    this.dialog.open(EstadoCuentaDialogComponent, {
+      width: '760px',
+      maxWidth: '95vw',
+      data: { clienteId: saldo.cliente_id, clienteNombre: saldo.nombre }
     });
   }
 
